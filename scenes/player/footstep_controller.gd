@@ -24,10 +24,14 @@ func load_footstep_stream() -> void:
 		stream = null
 		return
 
-	var footstep_stream := AudioStreamWAV.load_from_file(stream_path)
-	if footstep_stream == null:
+	# Through the resource loader, because an exported build packs only the imported copy of the
+	# .wav, never the file itself. Duplicated, so the loop points below stay this player's own
+	# instead of changing the one stream the cache shares.
+	var source := load(stream_path) as AudioStreamWAV
+	if source == null:
 		push_warning("Unable to load footstep stream: %s" % stream_path)
 		return
+	var footstep_stream := source.duplicate() as AudioStreamWAV
 
 	var loop_end_frame := int(round(loop_end_seconds * footstep_stream.mix_rate))
 	footstep_stream.loop_begin = 0
